@@ -1,0 +1,31 @@
+# ANIMA
+
+**A local 3D animation engine you can direct with code or an MCP-compatible AI assistant.**
+
+[Español](README.md) · [Windows download](https://github.com/ubihard-droid/ANIMA/releases/latest) · [MCP setup](MCP.md) · [Scene source](biblioteca/cine/bruma.frag)
+
+## One idea · BRUMA
+
+> Walk down a street in Japan at dusk. A woman in a red kimono walks ahead of you. She turns the corner. The camera follows a moment later, just as she disappears into the mist.
+
+[![BRUMA, a continuous tracking shot through a lantern-lit street](ideas/BRUMA/Bruma.webp)](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.2/Bruma.mp4)
+
+[Watch the 15-second film with sound](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.2/Bruma.mp4) · 1080p · 24 fps
+
+ANIMA renders scenes on your GPU with C++ and OpenGL. Python compiles TOML scenes and FFmpeg encodes the result. A compatible assistant can create scenes from primitives, validate them, preview a frame and export video through MCP. Custom cinematics such as BRUMA require authored shaders. Rendering runs locally without video generation credits. Your AI client may charge separately.
+
+### Render your first shot
+
+Extract the Windows x64 release ZIP. You need OpenGL 3.3 compatibility, Python 3.11+ and FFmpeg with libx264 on your PATH. For a source checkout, run `.\build.cmd` first with MinGW-w64 g++. In PowerShell, from the project folder, run
+
+```powershell
+.\ANIMA.cmd --listar
+.\ANIMA.cmd cine/bruma corner.png --start 169
+.\ANIMA.cmd cine/bruma shot.mp4 --width 1920 --height 1080
+```
+
+Use new output filenames. The CLI produces silent video. See the [sound script](biblioteca/cine/bruma_ambiente.py) for the procedural stereo track.
+
+Try `naturaleza/mar`, `arte/aurora` or `ciencia/flujo` to explore the other scenes. If ANIMA helps you, **star the repository** or [suggest the next shot](https://github.com/ubihard-droid/ANIMA/issues/new).
+
+Created and directed by Gabriel (GT), Uruguay. Development assisted by Codex and Antigravity. [Asset credits](NOTAS.md).

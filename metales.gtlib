@@ -1,0 +1,26 @@
+[materiales.oro]
+color = "#F8AC4F"
+metal = 0.86
+rugosidad = 0.21
+
+[materiales.noche]
+color = "#1A3242"
+metal = 0.5
+rugosidad = 0.36
+
+[materiales.sol]
+color = "#FF9D39"
+emision = 1.6
+
+[materiales.oceano]
+color = "#0789C4"
+metal = 0.32
+rugosidad = 0.15
+
+[materiales.luna]
+color = "#CED9E3"
+metal = 0.3
+
+[materiales.marte]
+color = "#CE4424"
+metal = 0.25

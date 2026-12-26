@@ -1,0 +1,12 @@
+Salidas/
+*.exe
+*.pyc
+__pycache__/
+*.log
+*.tmp
+*.mp4
+*.wav
+*.blend*
+*.zip
+.env
+.venv/

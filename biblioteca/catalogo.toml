@@ -1,0 +1,40 @@
+# ANIMA. Cada entrada es una escena autónoma GLSL.
+["mecanica/bomba"]
+fps = 30
+cuadros = 450
+
+["mecanica/centrifuga"]
+fps = 30
+cuadros = 450
+
+["mecanica/ventilador"]
+fps = 30
+cuadros = 450
+
+["mecanica/rodamiento_edm"]
+fps = 30
+cuadros = 450
+
+["arte/aurora"]
+fps = 30
+cuadros = 240
+
+["cine/torre"]
+fps = 24
+cuadros = 192
+
+["naturaleza/mar"]
+fps = 24
+cuadros = 192
+
+["ciencia/flujo"]
+fps = 24
+cuadros = 192
+
+["cine/torre_real"]
+fps = 24
+cuadros = 192
+
+["cine/bruma"]
+fps = 24
+cuadros = 360

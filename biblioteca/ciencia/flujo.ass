@@ -1,0 +1,22 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+ScaledBorderAndShadow: yes
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Base,Segoe UI,28,&H00FAF7F1,&H000000FF,&H00100000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\pos(74,38)\fs20\b1\fsp3\c&HFFDA52&}ANIMA    /    MECÁNICA DE FLUIDOS
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\pos(71,68)\fs56\b1}Flujo laminar en un tubo
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an9\pos(1207,46)\fs26\b1}Ø interior 20 mm     ·     Re 500
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an9\pos(1207,86)\fs25\c&HD1B79B&}Caudal 0,471 L/min
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an8\pos(640,163)\fs25\c&H59CBFF&\b1}El frente de tinta avanza más rápido en el centro.
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\pos(75,560)\fs19\fsp2\c&HFFDA52&\b1}PARED
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\pos(74,589)\fs39\b1}0 mm/s
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an8\pos(640,560)\fs19\fsp2\c&HFFDA52&\b1}VELOCIDAD MEDIA
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an8\pos(640,589)\fs39\b1}25 mm/s
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an9\pos(1207,560)\fs19\fsp2\c&HFFDA52&\b1}EJE
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an9\pos(1207,589)\fs39\b1}50 mm/s
+Dialogue: 0,0:00:00.00,0:00:08.00,Base,,0,0,0,,{\an8\pos(640,658)\fs21\c&HD1B79B&}Modelo de Hagen–Poiseuille     ·     Gradiente de presión de 2 Pa/m     ·     Cada división equivale a 2 mm

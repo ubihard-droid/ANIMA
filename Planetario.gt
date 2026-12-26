@@ -1,0 +1,21 @@
+version = 4
+duracion = 6
+fps = 30
+biblioteca = ["metales.gtlib", "planetario.gtlib"]
+
+[camara]
+desde = [2.5, 4.3, 10.6]
+hacia = [0, 1.68, 0]
+campo = 25
+
+[entorno]
+ev = 0
+fondo = "color"
+color = "#101F30"
+
+[mesa]
+color = "#CFAD94"
+borde = -6
+
+[objetos.maqueta]
+tipo = "grupo"
