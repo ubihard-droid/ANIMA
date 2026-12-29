@@ -1,10 +1,93 @@
 # ANIMA
 
-**Motor 3D local hecho en Montevideo, Uruguay.** Escribí una escena en TOML, renderizá GLSL en la GPU o dirigí ANIMA desde un asistente por MCP.
+**ANIMA es un motor de animación 3D escrito en C++17 que usa OpenGL para dibujar en tu GPU.** Hecho en Montevideo, Uruguay.
 
-[English](README.en.md) · [Descargar para Windows](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/ANIMA-Windows-x64.zip) · [Conectar por MCP](MCP.md)
+[English](README.en.md) · [Descargar para Windows](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/ANIMA-Windows-x64.zip) · [Conectar por MCP](MCP.md) · [Ver Robot GT](https://ubihard-droid.github.io/ANIMA/)
 
-## Robot GT sube una escalera de dos hojas
+## ¿Por qué animar con código?
+
+Imaginá que querés mostrar cómo se desarma un motor. El buje tiene que subir por el eje, detenerse y volver a su lugar. Mañana cambiás la altura del eje. ¿Cuántos cuadros tendrías que corregir a mano?
+
+En ANIMA escribís **qué cambia y cuándo**. En el ejemplo, cambiás la altura del buje en las dos poses que delimitan la pausa. El motor calcula el recorrido. El disco y la marca de la tapa se mueven juntos porque pertenecen al mismo grupo. Podés guardar dos versiones del plano en Git y ver exactamente qué medida cambió. [Abrí el mecanismo completo](Cinematica.gt).
+
+**Para empezar alcanza con editar texto.** El archivo `.gt` describe una escena. El código C++ que la dibuja ya viene compilado en el ZIP.
+
+## Cómo llega una escena a la pantalla
+
+| Etapa | Qué hace | Dónde mirar |
+|---|---|---|
+| 1 · Escena | Escribís medidas, materiales, cámara y tiempos en un archivo `.gt` con formato TOML. | [Escena de ejemplo](Cinematica.gt) |
+| 2 · Preparación | Python lee y valida los datos, genera el programa gráfico y lanza el ejecutable. | [escena.py](escena.py) · [render.py](render.py) |
+| 3 · Motor C++17 | `ANIMA-GPU.exe` crea el contexto OpenGL, pide al controlador que compile el programa gráfico, envía el tiempo de cada cuadro y recupera los píxeles. | [gpu7.cpp](gpu7.cpp) · [build.cmd](build.cmd) |
+| 4 · Dibujo en la GPU | Durante cada cuadro, la GPU ejecuta un programa llamado *shader*, escrito en GLSL, que calcula el color de cada píxel. | [Geometría](objetos.glsl) · [Materiales](pbr.glsl) |
+| 5 · Salida | FFmpeg convierte los cuadros en una imagen PNG o un video MP4. | [render.py](render.py) |
+
+## 1 · Tu primera escena, una esfera amarilla
+
+Extraé el ZIP **ANIMA-Windows-x64** en una carpeta donde puedas escribir. Necesitás Windows x64, OpenGL 3.3 con perfil de compatibilidad, Python 3.11 o posterior y FFmpeg con libx264 en el PATH. Si clonaste el repositorio, compilá primero con `.\build.cmd` y MinGW-w64 con g++.
+
+Guardá este texto como [**Primera.gt**](Primera.gt) junto a `ANIMA.cmd`. `version = 7` indica el formato del archivo que lee ANIMA 8.
+
+```toml
+version = 7
+duracion = 2
+fps = 24
+
+[camara]
+desde = [0, 1, 6]
+hacia = [0, 1, 0]
+campo = 35
+
+[materiales.amarillo]
+color = "#FACC15"
+
+[objetos.bola]
+tipo = "esfera"
+material = "amarillo"
+radio = 0.5
+pos = [-2, 1, 0]
+claves = [{t = 2, pos = [2, 1, 0]}]
+```
+
+La cámara mira hacia `[0, 1, 0]`. Cada posición contiene tres coordenadas `[X, Y, Z]`. En esta vista, X mueve la esfera de izquierda a derecha, Y cambia la altura y Z la acerca o aleja de la cámara.
+
+La esfera arranca en X = −2. La línea `claves` fija su destino en X = 2 a los dos segundos. ANIMA calcula las posiciones intermedias. Abrí PowerShell en la carpeta y ejecutá estas líneas en orden.
+
+```powershell
+.\ANIMA.cmd Primera.gt --validar
+.\ANIMA.cmd Primera.gt centro.png --start 24 --width 320 --height 180 --samples 2
+.\ANIMA.cmd Primera.gt movimiento.mp4 --width 320 --height 180 --samples 2
+```
+
+- **Validar** revisa la escena y te dice cuánto dura en cuadros. Dos segundos × 24 cuadros por segundo = **48 cuadros**.
+- **Ver un instante** genera `centro.png`. La numeración empieza en cero. El cuadro de índice 24 corresponde a 24 ÷ 24 = **1 segundo**. La esfera queda en el centro.
+- **Ver el recorrido** genera `movimiento.mp4`, un video sin sonido. Para repetir, elegí nombres de salida nuevos.
+
+**Probá un cambio.** Reemplazá solo la última línea por `claves = [{t = 2, pos = [2, 2, 0]}]`. Ahora la esfera también sube. Para dejarla quieta en el punto de partida, quitá la línea `claves`.
+
+## 2 · Seguí ese segundo dentro de C++
+
+En [gpu7.cpp](gpu7.cpp), buscá `int u=loc("view")`. Esa línea localiza el parámetro que comparte el motor con el shader. Dentro del bucle de render aparece esta instrucción.
+
+```cpp
+Uniform3f(u,w,h,(float(start)+i)/fps); glRectf(-1,-1,1,1);
+```
+
+`w` y `h` son el ancho y el alto. `start` indica dónde empieza el render, `i` es el índice dentro de esa tanda y `fps` es la cantidad de cuadros por segundo. Para `centro.png`, C++ le pasa a la GPU el tiempo **(24 + 0) ÷ 24 = 1 segundo**. `glRectf` cubre la imagen para ejecutar el shader. Después, `glReadPixels` recupera el resultado.
+
+## 3 · De una pieza a un robot
+
+| Abrí este ejemplo | Qué aprendés | Qué mirar |
+|---|---|---|
+| [Cinematica.gt](Cinematica.gt) | Coordinar varias piezas | El buje repite una posición en dos tiempos para hacer una pausa. |
+| [BrazoIK.gt](BrazoIK.gt) | Cinemática inversa (IK) | Fijás dónde va la mano y el motor calcula dónde doblar el codo según las longitudes del brazo. |
+| [Bipedo.gt](Bipedo.gt) | Alternar apoyos | Seguí un pie mientras el otro avanza. |
+| [Terreno.gt](Terreno.gt) | Adaptar la marcha a desniveles | Compará la altura de los pies con la de cada escalón. |
+| [RobotGT.gt](RobotGT.gt) · [Marcha](RobotGT-Marcha.gt) | Reutilizar un personaje | Cambiá la mirada, el parpadeo o la postura del mismo robot. |
+
+Para probar cualquiera, sustituí `Primera.gt` por su nombre en los comandos y usá destinos nuevos. [Detalles de claves](#claves) · [Cómo armar el brazo](#ik)
+
+## 4 · Robot GT sube una escalera de dos hojas
 
 [![Robot GT sube, cruza la plataforma y baja. Vista previa acelerada.](docs/robot-gt.webp)](https://ubihard-droid.github.io/ANIMA/)
 
@@ -17,13 +100,13 @@ Pausá la animación cuando se abre una pinza. ¿Qué tres apoyos quedan? Recorr
 - **Animá en ANIMA.** Agregá el [componente Robot GT](RobotGT.gt) a una escena TOML. Podés ajustar la postura, la mirada, la escala y el parpadeo, o probar la [caminata](RobotGT-Marcha.gt).
 - **Explorá el modelo industrial.** Los [scripts de Python](ideas/Escalera/) planifican el movimiento y comprueban la dinámica. Blender Cycles renderiza la versión detallada. La prueba usa agarres ideales y una trayectoria programada.
 
-## Robot bípedo · ANIMA 8 alfa 3
+### Compará la escalera con la marcha en terreno irregular
 
 [![Robot bípedo · ANIMA 8 alfa 3](ideas/Bipedo/Terreno.webp)](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.3/Terreno.mp4)
 
 [Ver video · MP4](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.3/Terreno.mp4) · [Terreno.gt](Terreno.gt) · [Python + IK](ideas/Bipedo/)
 
-## Una idea · BRUMA
+## 5 · Programá una escena propia en GLSL con BRUMA
 
 > Imaginá que caminás por una calle de Japón al anochecer. Delante de vos va una mujer con kimono rojo. Dobla la esquina. La cámara gira un instante después y ella desaparece en la bruma.
 
@@ -31,24 +114,7 @@ Pausá la animación cuando se abre una pinza. ¿Qué tres apoyos quedan? Recorr
 
 [Ver BRUMA con sonido · MP4](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.2/Bruma.mp4) · [Cómo se construyó el plano](ideas/BRUMA/) · 15 s · 1920 × 1080 · 24 fps
 
-La idea salió de una conversación. Después programamos la calle, la figura, los pasos y la cámara. Si abrís el shader podés cambiar la curva de la esquina, el estampado del kimono o la distancia a la que la niebla oculta a la caminante.
-
-## ¿Qué hace ANIMA?
-
-ANIMA convierte una descripción de escena en cuadros calculados en tu GPU. El motor usa C++ y OpenGL. Python prepara las escenas y FFmpeg arma el video. Podés trabajar sin conexión una vez que tenés las herramientas y los archivos locales.
-
-| Si querés… | Probá… |
-|---|---|
-| Crear una escena con formas, materiales y cámara | Un archivo de texto `.gt` en formato TOML |
-| Programar un mundo con reglas propias | La [biblioteca de shaders GLSL](biblioteca/) |
-| Pedirle a un asistente que cree una escena y te muestre el resultado | El [servidor MCP local](MCP.md) |
-| Estudiar el movimiento del agua o de un mecanismo | `naturaleza/mar`, `ciencia/flujo` o `mecanica/centrifuga` |
-
-El render local no consume créditos de generación de video. El asistente que elijas puede tener sus propios costos. En esta alfa, una IA compatible puede componer escenas con primitivas y usar las ya programadas. Una secuencia nueva con personajes complejos como BRUMA todavía requiere escribir código.
-
-## Tu primer render
-
-Descargá el ZIP de [la última versión](https://github.com/ubihard-droid/ANIMA/releases/latest) y extraelo en una carpeta con permiso de escritura. Necesitás Windows x64, OpenGL 3.3 de compatibilidad, Python 3.11 o posterior y FFmpeg con libx264 en el PATH. Si clonaste el código fuente, ejecutá primero `.\build.cmd` con MinGW-w64 y g++.
+La idea salió de una conversación. Después programamos la calle, la figura, los pasos y la cámara. Si abrís [el shader de BRUMA](biblioteca/cine/bruma.frag) podés cambiar la curva de la esquina, el estampado del kimono o la distancia a la que la niebla oculta a la caminante.
 
 Desde PowerShell, en la carpeta de ANIMA, probá un cuadro de la esquina y después el plano completo.
 
@@ -66,6 +132,8 @@ Si te sirve el proyecto, **marcá la estrella Star** para encontrarlo de nuevo. 
 
 **Idea y dirección** de Gabriel (GT), Uruguay. Desarrollo asistido por Codex y Antigravity. [Notas técnicas y créditos de recursos](NOTAS.md).
 
+<a id="claves"></a>
+
 ## ANIMA 8 alfa · Fotogramas clave en escenas .gt v7
 
 Ejemplo editable en Cinematica.gt. Para validarlo desde la raíz del proyecto ejecutá .\ANIMA.cmd Cinematica.gt --validar.
@@ -73,6 +141,8 @@ En un objeto o grupo usá claves=[{t=1,pos=[0,2,0]},{t=2,rot=[0,90,0],curva="lin
 La pose inicial corresponde a t=0. Cada clave fija posición o rotación local absoluta en grados para los ángulos. El canal omitido mantiene su último valor durante ese tramo. Para una pausa repetí la pose. La curva de llegada por defecto es suave y frena en cada clave.
 En [camara] usá claves=[{t=2,desplazamiento=[1,0,0]}] para trasladar desde y hacia juntos respecto del inicio.
 Admite de 1 a 16 claves por pista dentro de la duración, en segundos crecientes, separadas al menos 1 ms. No combines claves con masa ni velocidad en el mismo objeto.
+
+<a id="ik"></a>
 
 ## ANIMA 8 alfa · Cinemática inversa 3D
 
