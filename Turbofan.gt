@@ -1,0 +1,13 @@
+version=7
+duracion=8
+fps=30
+[raster]
+escena="turbofan"
+plano=0
+palas=20
+torsion=0.94
+rpm_baja=6.78
+rpm_alta=12.8
+flujo=1.0
+rotulos=true
+# corte=0.0  # 0 = medio motor, 3 = cerrado. Sin este campo se anima la apertura.

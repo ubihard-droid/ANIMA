@@ -109,7 +109,7 @@ def call(name,args):
     if not spec or not isinstance(args,dict) or args.keys()-spec['inputSchema']['properties'].keys():
         raise ValueError("Herramienta o argumentos desconocidos")
     if name=='listar_escenas':
-        return [text(', '.join(sorted(EXAMPLES | set(CATALOGO)))+'\n'+GUIDE+'\nPlantilla editable\n'+TEMPLATE)]
+        return [text(', '.join(sorted(EXAMPLES | set(CATALOGO)))+'\n'+GUIDE+'\nTambién podés usar Turbofan.gt y Pizarra.gt. Consultá ideas/Turbofan/README.md.\nPlantilla editable\n'+TEMPLATE)]
     scene=args.get('escena')
     if not isinstance(scene,str) or len(scene)>24000:raise ValueError("Falta escena o supera 24000 caracteres")
     if name=='crear_escena' and (scene in CATALOGO or scene in EXAMPLES or scene.startswith('idea-')):
@@ -132,9 +132,15 @@ def call(name,args):
                 check_inline(tomllib.loads(scene))
                 path=folder/'idea.gt'
                 path.write_text(scene,encoding='utf8')
-            src,meta=compile_scene(path)
-            count=max(1,round(meta['fps']*meta['duration']))
-            fps=meta['fps']
+            raw=path.read_text(encoding='utf-8-sig')
+            if 'raster' in raw and 'raster' in (doc:=tomllib.loads(raw)):
+                from raster_anima import validar
+                fps,count,_=validar(doc)
+                src,meta=None,None
+            else:
+                src,meta=compile_scene(path)
+                count=max(1,round(meta['fps']*meta['duration']))
+                fps=meta['fps']
         if name=='crear_escena':
             uid='idea-'+uuid.uuid4().hex
             saved=outputs()/(uid+'.gt')

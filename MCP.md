@@ -78,3 +78,7 @@ Prueba en PowerShell desde la raíz del proyecto con $env:ANIMA_TEST_GPU='1' y p
 ## Robot GT · ANIMA 8 alfa 4
 
 Consultá listar_escenas, validá RobotGT.gt o RobotGT-Marcha.gt y elegí renderizar o exportar_video. Para una escena propia, agregá [robot_gt] en TOML v7. Se admite un robot por escena. La [guía](ideas/Mascota/) explica cómo cambiar la mirada y el parpadeo.
+
+## Turbofán y pizarra
+
+Compilá con `build-raster.cmd` y usá el servidor actualizado. `validar_escena`, `renderizar` y `exportar_video` aceptan `Turbofan.gt`, `Pizarra.gt` o su contenido TOML. [Parámetros y ejemplos](ideas/Turbofan/README.md).

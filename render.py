@@ -17,6 +17,9 @@ for k,d in dict(width=1280,height=720,frames=None,start=0,samples=16,bounces=16,
     p.add_argument('--'+k,type=int,default=d)
 p.add_argument('--freecad-python')
 a=p.parse_args()
+if a.scene and Path(a.scene).suffix.lower()=='.gt' and not a.listar:
+    from raster_anima import entrada
+    entrada(a,p,root)
 if a.listar:
     print('ANIMA 8 alfa')
     print(*sorted(CATALOGO), *sorted(f.name for f in root.glob('*.gt')), sep='\n')

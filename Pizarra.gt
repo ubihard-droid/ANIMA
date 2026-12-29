@@ -1,0 +1,9 @@
+version=7
+fps=30
+duracion=22.933333333333334
+[raster]
+escena="pizarra"
+titulo="¿Cuánto aire pasa por cada camino?"
+etiqueta="THE MECHANIC     /     PIZARRA  01     /     EJEMPLO DE ALTA DERIVACIÓN"
+fraccion=0.9090909090909091
+pasos=[[0.0, "Caudal total", "550 kg/s"], [6.033, "Partes de aire", "10 + 1 = 11"], [11.6, "Núcleo", "550 ÷ 11 = 50 kg/s"], [18.1, "Conducto exterior", "550 − 50 = 500 kg/s"]]

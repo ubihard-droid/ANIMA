@@ -50,6 +50,9 @@ int main(int argc,char**v) try {
     GLPROC(GenFramebuffers,GENFRAMEBUFFERS); GLPROC(BindFramebuffer,BINDFRAMEBUFFER);
     GLPROC(FramebufferTexture2D,FRAMEBUFFERTEXTURE2D); GLPROC(CheckFramebufferStatus,CHECKFRAMEBUFFERSTATUS);
     GLPROC(ActiveTexture,ACTIVETEXTURE); GLPROC(GenerateMipmap,GENERATEMIPMAP);
+    if(string(v[1])=="--raster"){
+#include "raster.inc"
+    }
     string s=readFile(v[1]);
     string inc="#include \"common.glsl\"";
     auto pos=s.find(inc);

@@ -4,6 +4,12 @@
 
 [English](README.en.md) · [Descargar para Windows](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/ANIMA-Windows-x64.zip) · [Conectar por MCP](MCP.md) · [Ver Robot GT](https://ubihard-droid.github.io/ANIMA/)
 
+## Turbofán y pizarras de cálculo
+
+[![Turbofán en corte renderizado con ANIMA](ideas/Turbofan/vista.jpg)](ideas/Turbofan/README.md)
+
+Probá [Turbofan.gt](Turbofan.gt) para cambiar las palas, las revoluciones de cada eje y el corte de la carcasa. En [Pizarra.gt](Pizarra.gt) podés mostrar un cálculo en cuatro pasos. [Compilación y ejemplos para Windows](ideas/Turbofan/README.md). Estas escenas requieren el código de main y son posteriores al ZIP alfa 4.
+
 ## ¿Por qué animar con código?
 
 Imaginá que querés mostrar cómo se desarma un motor. El buje tiene que subir por el eje, detenerse y volver a su lugar. Mañana cambiás la altura del eje. ¿Cuántos cuadros tendrías que corregir a mano?
