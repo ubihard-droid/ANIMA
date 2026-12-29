@@ -12,6 +12,8 @@
 
 Pausá la animación cuando se abre una pinza. ¿Qué tres apoyos quedan? Recorré los 313 cuadros y descargá las fuerzas estimadas por el modelo simplificado.
 
+[Ir al cuadro 157](https://ubihard-droid.github.io/ANIMA/?frame=157) · [Votá la próxima prueba](https://github.com/ubihard-droid/ANIMA/issues/1)
+
 - **Animá en ANIMA.** Agregá el [componente Robot GT](RobotGT.gt) a una escena TOML. Podés ajustar la postura, la mirada, la escala y el parpadeo, o probar la [caminata](RobotGT-Marcha.gt).
 - **Explorá el modelo industrial.** Los [scripts de Python](ideas/Escalera/) planifican el movimiento y comprueban la dinámica. Blender Cycles renderiza la versión detallada. La prueba usa agarres ideales y una trayectoria programada.
 

@@ -37,6 +37,7 @@
 <svg id="plot" viewBox="0 0 320 82" aria-label="Esfuerzo estimado por cuadro"><path id="line" fill="none" stroke="#38bdf8" stroke-width="1.75"/><line id="cursor" y1="0" y2="82" stroke="#facc15" stroke-width="2"/></svg>
 <small>Estimación en fracciones del peso del robot.</small>
 </aside></section>
+<div class="low"><button id="challenge">¿Qué mano se mueve después del cuadro 157?</button> &nbsp; <a href="https://github.com/ubihard-droid/ANIMA/issues/1">Votá el próximo desafío ↗</a></div>
 <details><summary>Cómo interpretar la prueba</summary>
 <p>El azul indica contacto geométrico. Los dedos cierran sobre los agarres laterales. Los pies se consideran apoyados si su suela toca el piso, un peldaño o la plataforma. Un contacto puede estar descargado.</p>
 <p>El cálculo usa masas puntuales, gravedad de 9,81 m/s² y aceleraciones por diferencias finitas. Supone una escalera rígida con masa equivalente al 25 % de la del robot, fricción de 0,55 y agarres ideales. Busca minimizar la mayor suma de valores absolutos de las tres componentes de fuerza por pinza. No estima el par de los motores ni la resistencia de la estructura.</p>
@@ -77,4 +78,11 @@ document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDe
 if(v.requestVideoFrameCallback){const draw=(t,m)=>{show(Math.round(m.mediaTime*fps));v.requestVideoFrameCallback(draw)};v.requestVideoFrameCallback(draw)}
 else v.ontimeupdate=()=>show(Math.floor(v.currentTime*fps))
 show(0)
+el('challenge').onclick=()=>{go(157);v.scrollIntoView({block:'center'});el('next').focus({preventScroll:true})}
+function jump(){
+ const n=Number(new URLSearchParams(location.search).get('frame'))
+ if(Number.isInteger(n)&&n>=1&&n<=frames.length)go(n)
+}
+if(v.readyState>=1)jump()
+else v.addEventListener('loadedmetadata',jump,{once:true})
 </script></html>

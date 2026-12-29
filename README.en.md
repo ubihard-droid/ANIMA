@@ -12,6 +12,8 @@
 
 Pause the demo as a gripper opens. Which three contacts remain? Inspect all 313 frames, step through the handoffs and download the forces estimated by the simplified model.
 
+[Jump to frame 157](https://ubihard-droid.github.io/ANIMA/en.html?frame=157) · [Vote on the next challenge](https://github.com/ubihard-droid/ANIMA/issues/1)
+
 - **Animate in ANIMA.** Drop the [Robot GT component](RobotGT.gt) into a TOML scene. Set the pose, gaze, scale and blink times, or try the [walking example](RobotGT-Marcha.gt).
 - **Inspect the industrial model.** [Python scripts](ideas/Escalera/) plan the motion and check the dynamics. Blender Cycles renders the detailed model. The demo uses ideal grips and prescribed motion.
 
