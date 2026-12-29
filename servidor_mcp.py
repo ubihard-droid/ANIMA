@@ -20,7 +20,7 @@ TOOLS=[
      "resolucion":{"type":"string","enum":["360p","720p","1080p"],"default":"720p"},
      "ambiente":{"type":"boolean","default":False}}),
  tool("renderizar","GenerÃ¡ una vista PNG de 640 Ã— 360 y guardÃ¡ el TOML nuevo. Para escenas importadas se requieren sus dependencias.",{"escena":SCENE,"cuadro":FRAME})]
-GUIDE="""EscribÃ­ TOML v7. duracion se expresa en segundos. Para animar usÃ¡ velocidad=[0,45,0] en grados/s en el objeto o bien orbita en camara. Posiciones [x,y,z], con Y vertical. Tipos: esfera (radio), caja (tamano=[x,y,z]), cilindro (radio, altura), capsula (radio, largo) y grupo (sin material). UsÃ¡ padre para vincular objetos. Materiales con color hexadecimal, metal y rugosidad de 0 a 1. Sin archivos ni cÃ³digo externo. ElegÃ­ crear_escena, renderizar y exportar_video en ese orden. Para la escena de la caminante usÃ¡ cine/bruma."""
+GUIDE="""EscribÃ­ TOML v7. duracion se expresa en segundos. Para animar usÃ¡ velocidad=[0,45,0] en grados/s en el objeto o bien orbita en camara. En v7, claves=[{t=1,pos=[1,0,0],rot=[0,90,0]}] en objetos sin masa ni velocidad, o claves=[{t=1,desplazamiento=[1,0,0]}] en camara. Hasta 16 claves, tiempos crecientes en segundos desde la pose inicial, curva="suave" o "lineal". Para IK 3D en un grupo v7 sin masa: ik={objetivo="punto",brazo=2,antebrazo=1.6,polo=[0,1,0]}. Definir punto como objeto independiente. En hijos del grupo usar tramo="brazo", "antebrazo" o "punta", con eje local +X. Ver BrazoIK.gt, Bipedo.gt y Terreno.gt. Posiciones [x,y,z], con Y vertical. Tipos: esfera (radio), caja (tamano=[x,y,z]), cilindro (radio, altura), capsula (radio, largo) y grupo (sin material). UsÃ¡ padre para vincular objetos. Materiales con color hexadecimal, metal y rugosidad de 0 a 1. Sin archivos ni cÃ³digo externo. ElegÃ­ crear_escena, renderizar y exportar_video en ese orden. Para la escena de la caminante usÃ¡ cine/bruma."""
 TEMPLATE="""version=7
 duracion=4
 fps=24
@@ -165,7 +165,7 @@ def dispatch(msg):
         versions=('2025-11-25','2025-06-18','2025-03-26','2024-11-05')
         version=params.get('protocolVersion')
         return dict(protocolVersion=version if version in versions else versions[0],
-                    capabilities={'tools':{'listChanged':False}},serverInfo={'name':'ANIMA','version':'8.0.0-alpha.2'})
+                    capabilities={'tools':{'listChanged':False}},serverInfo={'name':'ANIMA','version':'8.0.0-alpha.3'})
     if method=='ping':return {}
     if method=='tools/list':return dict(tools=TOOLS)
     if method=='tools/call':

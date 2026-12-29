@@ -4,6 +4,12 @@
 
 [English](README.en.md) · [Descargar para Windows](https://github.com/ubihard-droid/ANIMA/releases/latest) · [Conectar una IA](MCP.md) · [Ver el código de BRUMA](biblioteca/cine/bruma.frag)
 
+## Robot bípedo · ANIMA 8 alfa 3
+
+[![Robot bípedo · ANIMA 8 alfa 3](ideas/Bipedo/Terreno.webp)](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.3/Terreno.mp4)
+
+[Ver video · MP4](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.3/Terreno.mp4) · [Terreno.gt](Terreno.gt) · [Python + IK](ideas/Bipedo/)
+
 ## Una idea · BRUMA
 
 > Imaginá que caminás por una calle de Japón al anochecer. Delante de vos va una mujer con kimono rojo. Dobla la esquina. La cámara gira un instante después y ella desaparece en la bruma.
@@ -46,3 +52,33 @@ Usá nombres de salida nuevos. El MP4 del comando es mudo. La [guía del ejemplo
 Si te sirve el proyecto, **marcá la estrella Star** para encontrarlo de nuevo. [Contanos qué escena te gustaría construir](https://github.com/ubihard-droid/ANIMA/issues/new) y qué parte te resulta difícil. Para reportar un fallo, incluí tu GPU, el comando y el error sin datos personales.
 
 **Idea y dirección** de Gabriel (GT), Uruguay. Desarrollo asistido por Codex y Antigravity. [Notas técnicas y créditos de recursos](NOTAS.md).
+
+## ANIMA 8 alfa · Fotogramas clave en escenas .gt v7
+
+Ejemplo editable en Cinematica.gt. Para validarlo desde la raíz del proyecto ejecutá .\ANIMA.cmd Cinematica.gt --validar.
+En un objeto o grupo usá claves=[{t=1,pos=[0,2,0]},{t=2,rot=[0,90,0],curva="lineal"}].
+La pose inicial corresponde a t=0. Cada clave fija posición o rotación local absoluta en grados para los ángulos. El canal omitido mantiene su último valor durante ese tramo. Para una pausa repetí la pose. La curva de llegada por defecto es suave y frena en cada clave.
+En [camara] usá claves=[{t=2,desplazamiento=[1,0,0]}] para trasladar desde y hacia juntos respecto del inicio.
+Admite de 1 a 16 claves por pista dentro de la duración, en segundos crecientes, separadas al menos 1 ms. No combines claves con masa ni velocidad en el mismo objeto.
+
+## ANIMA 8 alfa · Cinemática inversa 3D
+
+Ejemplo editable en BrazoIK.gt. El grupo del hombro define el mecanismo en TOML v7.
+
+```toml
+[objetos.robot]
+tipo="grupo"
+pos=[-1.45,1,0]
+ik={objetivo="punto",brazo=2,antebrazo=1.6,polo=[0,1,0]}
+
+[objetos.punto]
+tipo="grupo"
+pos=[1,1,0]
+claves=[{t=2,pos=[1,2,1]}]
+```
+
+Agregá geometría con padre="robot" y tramo="brazo", "antebrazo" o "punta".
+Los orígenes son hombro, codo y extremo respectivamente. El eje +X sigue cada eslabón. Para una caja centrada en el primer eslabón del ejemplo usá pos=[1,0,0] y tamano=[2,0.3,0.3]. La punta hereda la orientación del antebrazo. Sin tramo se conserva el marco del hombro.
+El objetivo puede ser cualquier objeto independiente. No lo hagas descendiente del mecanismo. El polo es una dirección local que guía el codo. Evitá alinearlo con el objetivo durante el recorrido porque puede cambiar el lado del codo.
+El alcance local va de la diferencia absoluta de longitudes a su suma. Fuera de ese intervalo se conserva la longitud de ambas piezas y se limita el alcance. El grupo IK no admite masa. No hay límites de ángulo ni detección de choques en este cálculo.
+Prueba en PowerShell desde la raíz del proyecto con $env:ANIMA_TEST_GPU='1' y python -m unittest pruebas_ik.

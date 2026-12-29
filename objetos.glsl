@@ -16,6 +16,37 @@ mat3 angles(vec3 deg){
 Frame child(Frame parent,vec3 p,vec3 rotation,float scale){
     return Frame(parent.p+parent.r*p*parent.scale,parent.r*angles(rotation),scale*parent.scale);
 }
+// Dos eslabones en +X local. El polo elige el lado del codo.
+void solveIK(Frame root,vec3 goal,float a,float b,vec3 pole,
+             out Frame upper,out Frame lower,out Frame tip){
+    vec3 delta=(goal-root.p)/root.scale;
+    float dist=length(delta);
+    vec3 x=dist>0.0 ? delta/dist : root.r[0];
+    vec3 z=cross(x,root.r*normalize(pole));
+    if(dot(z,z)<1e-10){
+        vec3 fallback=abs(dot(x,root.r[2]))<0.9 ? root.r[2] : root.r[1];
+        z=cross(x,fallback);
+    }
+    z=normalize(z);
+    vec3 y=cross(z,x);
+    float d=clamp(dist,abs(a-b),a+b);
+    // Proyección del codo por ley de cosenos. Con longitudes iguales
+    // y objetivo en el origen se pliega sobre el polo.
+    vec3 u,v;
+    if(dist>=a+b){u=x;v=x;}
+    else if(dist<=abs(a-b) && a!=b){u=a>b ? x : -x;v=-u;}
+    else if(d==0.0){u=y;v=-y;}
+    else{
+        float along=0.5*(d+(a-b)*(a+b)/d);
+        float diff=abs(a-b);
+        float height=0.5*sqrt((a+b-d)*(a+b+d)*(d-diff)*(d+diff))/d;
+        u=normalize(along*x+height*y);
+        v=normalize((d-along)*x-height*y);
+    }
+    upper=Frame(root.p,mat3(u,cross(z,u),z),root.scale);
+    lower=Frame(root.p+u*(a*root.scale),mat3(v,cross(z,v),z),root.scale);
+    tip=Frame(lower.p+v*(b*root.scale),lower.r,root.scale);
+}
 void candidate(float t,vec3 n,int id){
     if(t>E&&t<closest){closest=t;norm=n;mat=id;}
 }

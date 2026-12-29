@@ -15,6 +15,25 @@ def num(v,lo=-1e5,hi=1e5):
 def vec(v,lo=-1e5):
     check(isinstance(v,list) and len(v)==3,f'Se esperaban tres coordenadas: {v}')
     return 'vec3('+','.join(str(num(x,lo)) for x in v)+')'
+def trayectoria(data, field, initial, duration, name):
+    """Interpolación por tramos en el tiempo de cada muestra del obturador."""
+    result=vec(initial)
+    start=0.0
+    for key in data['claves']:
+        keys(key,'t curva '+('desplazamiento' if field=='desplazamiento' else 'pos rot'),name)
+        end=num(key.get('t'),0,duration)
+        check(end-start>=.001,f'{name}: claves en orden, separadas al menos 1 ms desde t=0')
+        curve=key.get('curva','suave')
+        check(curve in ('suave','lineal'),name+': curva inválida')
+        check(set(key)-{'t','curva'},name+': clave sin movimiento')
+        if field in key:
+            destination=vec(key[field])
+            weight=(f'smoothstep({start},{end},tm)' if curve=='suave'
+                    else f'clamp((tm-{start})/({end}-{start}),0.0,1.0)')
+            result=f'mix({result},{destination},{weight})'
+        start=end
+    return result
+
 def rgb(s):
     check(isinstance(s,str) and re.fullmatch('#[A-Fa-f0-9]{6}',s),f'Color inválido {s}')
     return vec([(int(s[i:i+2],16)/255)**2.2 for i in (1,3,5)])
@@ -37,9 +56,19 @@ def compile_scene(path):
     fps=d.get('fps',30)
     check(type(fps)==int and 1<=fps<=240,'fps inválido')
     cam=d.get('camara',{})
-    keys(cam,'desde hacia campo orbita apertura foco','camara')
+    def animate(data,name):
+        if 'claves' not in data:return False
+        check(d['version']==7 and isinstance(data['claves'],list) and 1<=len(data['claves'])<=16,
+              name+': usá de 1 a 16 claves con version=7')
+        check('masa' not in data and 'velocidad' not in data,name+': claves incompatibles con masa o velocidad')
+        return True
+    keys(cam,'desde hacia campo orbita apertura foco claves','camara')
     eye=cam.get('desde',[4,4,12]);target=cam.get('hacia',[0,1,0])
     eyeGL,targetGL=vec(eye),vec(target)
+    if animate(cam,'camara'):
+        offset=trayectoria(cam,'desplazamiento',[0,0,0],duration,'camara')
+        eyeGL=f'({eyeGL}+{offset})'
+        targetGL=f'({targetGL}+{offset})'
     check(math.hypot(eye[0]-target[0],eye[2]-target[2])>.001,'Cámara vertical o nula')
     env=d.get('entorno',{})
     keys(env,'archivo giro ev fondo color gi','entorno')
@@ -113,12 +142,33 @@ def compile_scene(path):
         check(name not in visiting,'Ciclo de padres en '+name)
         visiting.add(name)
         o=objs[name]
-        keys(o,'tipo padre pos rot velocidad escala material radio tamano altura largo archivo piezas tolerancia pivote masa friccion rebote colision',name)
+        keys(o,'tipo padre pos rot velocidad claves escala material radio tamano altura largo archivo piezas tolerancia pivote masa friccion rebote colision ik tramo',name)
         parent=build(o['padre']) if 'padre' in o else 'base'
+        if 'tramo' in o:
+            check('padre' in o and 'ik' in objs[o['padre']],name+': tramo requiere padre con ik')
+            check(o['tramo'] in ('brazo','antebrazo','punta'),name+': tramo inválido')
+            parent+='_'+o['tramo']
+        if 'ik' in o:
+            check(d['version']==7 and o.get('tipo')=='grupo' and 'masa' not in o,
+                  name+': ik requiere grupo v7 sin masa')
+            ik=o['ik']
+            keys(ik,'objetivo brazo antebrazo polo',name+'.ik')
+            target_frame=build(ik.get('objetivo'))
+            a=num(ik.get('brazo'),.001,10000)
+            b=num(ik.get('antebrazo'),.001,10000)
+            pole=ik.get('polo',[0,1,0])
+            pole_gl=vec(pole)
+            check(math.hypot(*pole)>.0001,name+': polo nulo')
         v='n'+str(len(done))
         pos=vec(o.get('pos',[0,0,0])); rot=vec(o.get('rot',[0,0,0]));speed=vec(o.get('velocidad',[0,0,0]))
+        if animate(o,name):
+            pos=trayectoria(o,'pos',o.get('pos',[0,0,0]),duration,name)
+            rot=trayectoria(o,'rot',o.get('rot',[0,0,0]),duration,name)
         scale=num(o.get('escala',1),.001,100)
         lines.append(f'Frame {v}=child({parent},{pos},{rot}+{speed}*tm,{scale});')
+        if 'ik' in o:
+            lines.append(f'Frame {v}_brazo,{v}_antebrazo,{v}_punta;')
+            lines.append(f'solveIK({v},{target_frame}.p,{a},{b},{pole_gl},{v}_brazo,{v}_antebrazo,{v}_punta);')
         kind=o.get('tipo')
         check(kind in ('grupo','esfera','caja','cilindro','capsula','freecad','malla'),f'{name}: tipo desconocido')
         fields={'esfera':{'radio'},'caja':{'tamano'},'cilindro':{'radio','altura'},'capsula':{'radio','largo'},'grupo':set(),'freecad':set(),'malla':set()}[kind]

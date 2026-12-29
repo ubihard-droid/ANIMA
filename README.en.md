@@ -4,6 +4,12 @@
 
 [Español](README.md) · [Windows download](https://github.com/ubihard-droid/ANIMA/releases/latest) · [MCP setup](MCP.md) · [Scene source](biblioteca/cine/bruma.frag)
 
+## Walking robot · ANIMA 8 alpha 3
+
+[![Walking robot · ANIMA 8 alpha 3](ideas/Bipedo/Terreno.webp)](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.3/Terreno.mp4)
+
+[Watch video · MP4](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.3/Terreno.mp4) · [Terreno.gt](Terreno.gt) · [Python + IK](ideas/Bipedo/)
+
 ## One idea · BRUMA
 
 > Walk down a street in Japan at dusk. A woman in a red kimono walks ahead of you. She turns the corner. The camera follows a moment later, just as she disappears into the mist.
