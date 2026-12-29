@@ -74,3 +74,7 @@ Los orígenes son hombro, codo y extremo respectivamente. El eje +X sigue cada e
 El objetivo puede ser cualquier objeto independiente. No lo hagas descendiente del mecanismo. El polo es una dirección local que guía el codo. Evitá alinearlo con el objetivo durante el recorrido porque puede cambiar el lado del codo.
 El alcance local va de la diferencia absoluta de longitudes a su suma. Fuera de ese intervalo se conserva la longitud de ambas piezas y se limita el alcance. El grupo IK no admite masa. No hay límites de ángulo ni detección de choques en este cálculo.
 Prueba en PowerShell desde la raíz del proyecto con $env:ANIMA_TEST_GPU='1' y python -m unittest pruebas_ik.
+
+## Robot GT · ANIMA 8 alfa 4
+
+Consultá listar_escenas, validá RobotGT.gt o RobotGT-Marcha.gt y elegí renderizar o exportar_video. Para una escena propia, agregá [robot_gt] en TOML v7. Se admite un robot por escena. La [guía](ideas/Mascota/) explica cómo cambiar la mirada y el parpadeo.

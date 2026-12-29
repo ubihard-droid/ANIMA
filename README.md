@@ -1,8 +1,19 @@
 # ANIMA
 
-**Motor 3D local para crear animaciones con código y dirigirlas desde una IA por MCP.**
+**Motor 3D local hecho en Montevideo, Uruguay.** Escribí una escena en TOML, renderizá GLSL en la GPU o dirigí ANIMA desde un asistente por MCP.
 
-[English](README.en.md) · [Descargar para Windows](https://github.com/ubihard-droid/ANIMA/releases/latest) · [Conectar una IA](MCP.md) · [Ver el código de BRUMA](biblioteca/cine/bruma.frag)
+[English](README.en.md) · [Descargar para Windows](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/ANIMA-Windows-x64.zip) · [Conectar por MCP](MCP.md)
+
+## Robot GT sube una escalera de dos hojas
+
+[![Robot GT sube, cruza la plataforma y baja. Vista previa acelerada.](docs/robot-gt.webp)](https://ubihard-droid.github.io/ANIMA/)
+
+**[Probar el visor interactivo](https://ubihard-droid.github.io/ANIMA/)** · [Video MP4](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/RobotGT-Escalera.mp4) · [Modelos de Blender y datos](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/RobotGT-Escalera.zip)
+
+Pausá la animación cuando se abre una pinza. ¿Qué tres apoyos quedan? Recorré los 313 cuadros y descargá las fuerzas estimadas por el modelo simplificado.
+
+- **Animá en ANIMA.** Agregá el [componente Robot GT](RobotGT.gt) a una escena TOML. Podés ajustar la postura, la mirada, la escala y el parpadeo, o probar la [caminata](RobotGT-Marcha.gt).
+- **Explorá el modelo industrial.** Los [scripts de Python](ideas/Escalera/) planifican el movimiento y comprueban la dinámica. Blender Cycles renderiza la versión detallada. La prueba usa agarres ideales y una trayectoria programada.
 
 ## Robot bípedo · ANIMA 8 alfa 3
 

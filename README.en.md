@@ -1,8 +1,19 @@
 # ANIMA
 
-**A local 3D animation engine you can direct with code or an MCP-compatible AI assistant.**
+**Local 3D animation engine from Montevideo, Uruguay.** Create a scene in TOML, render GLSL on your GPU, or direct ANIMA through MCP.
 
-[Español](README.md) · [Windows download](https://github.com/ubihard-droid/ANIMA/releases/latest) · [MCP setup](MCP.md) · [Scene source](biblioteca/cine/bruma.frag)
+[Español](README.md) · [Download for Windows](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/ANIMA-Windows-x64.zip) · [MCP setup](MCP.md)
+
+## Robot GT climbs an A-frame ladder
+
+[![Robot GT climbing, crossing the platform and descending. Accelerated preview.](docs/robot-gt.webp)](https://ubihard-droid.github.io/ANIMA/en.html)
+
+**[Play the interactive demo](https://ubihard-droid.github.io/ANIMA/en.html)** · [MP4](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/RobotGT-Escalera.mp4) · [Blender files and data](https://github.com/ubihard-droid/ANIMA/releases/download/v8.0.0-alpha.4/RobotGT-Escalera.zip)
+
+Pause the demo as a gripper opens. Which three contacts remain? Inspect all 313 frames, step through the handoffs and download the forces estimated by the simplified model.
+
+- **Animate in ANIMA.** Drop the [Robot GT component](RobotGT.gt) into a TOML scene. Set the pose, gaze, scale and blink times, or try the [walking example](RobotGT-Marcha.gt).
+- **Inspect the industrial model.** [Python scripts](ideas/Escalera/) plan the motion and check the dynamics. Blender Cycles renders the detailed model. The demo uses ideal grips and prescribed motion.
 
 ## Walking robot · ANIMA 8 alpha 3
 

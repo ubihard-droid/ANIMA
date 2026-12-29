@@ -50,7 +50,7 @@ def compile_scene(path):
            'objetos':{'vista':{'tipo':'malla','archivo':path.name,'pivote':'auto','velocidad':[0,60,0]}}}
     else:
         d=load(path)
-    keys(d,'version duracion fps camara entorno mesa vaso androide materiales objetos biblioteca fisica','escena')
+    keys(d,'version duracion fps camara entorno mesa vaso androide materiales objetos biblioteca fisica robot_gt','escena')
     check(d.get('version') in (4,5,6,7),'Se requiere version = 4, 5, 6 o 7')
     duration=num(d.get('duracion',6),.01,3600)
     fps=d.get('fps',30)
@@ -109,6 +109,11 @@ def compile_scene(path):
         lib=load(path.parent/file)
         keys(lib,'materiales objetos',file);merge(lib,(path.parent/file).parent)
     merge(d,path.parent)
+    if 'robot_gt' in d:
+        check(d['version']==7,'robot_gt requiere version=7')
+        import robot_gt
+        rig,blinks=robot_gt.personaje(d['robot_gt'],duration)
+        merge(rig,ROOT)
     check(len(objs)<=96 and len(mats)<=96,'Máximo 96 objetos y 96 materiales')
     props=[];ids={}
     for i,(name,m) in enumerate(mats.items(),10):
@@ -250,6 +255,7 @@ def compile_scene(path):
     for key,value in params.items():
         src=src.replace('@'+key+'@',str(value).lower())
     src=src.replace('@OBJECTS@','\n'.join(lines)).replace('@MATERIALS@','\n'.join(props))
+    if 'robot_gt' in d:src=robot_gt.shader(src,ids,blinks)
     check('@' not in src,'Plantilla incompleta')
     return src,dict(physics=dict(config,bodies=bodies) if bodies else None,native=native,maps=list(maps),assets=list(assets),duration=duration,fps=fps,panorama=panorama,water=water,glass='vaso' in d,
         uniforms=dict(rotation=num(env.get('giro',25)),ev=num(env.get('ev',-1),-20,20),

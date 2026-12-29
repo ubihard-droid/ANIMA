@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-UY"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANIMA · Prueba del Robot GT</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1220;color:#f8fafc;font:16px system-ui;margin:0}main{max-width:1230px;margin:auto;padding:3vw}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}header{margin-bottom:22px}strong{color:#facc15}h1{font-size:clamp(20px,3vw,38px);margin:6px 0}small,summary{color:#a9bed3}section{display:grid;grid-template-columns:2.4fr 1fr;gap:18px}video{width:100%;display:block;border-radius:10px;background:#040913}button,aside{border:1px solid #334459;border-radius:10px;background:#131f30;color:inherit}button{padding:10px 15px;font-size:14px;cursor:pointer}button:hover,button:focus{border-color:#38bdf8}aside{padding:18px}output{font-variant-numeric:tabular-nums}#count{font-size:24px;font-weight:650;color:#facc15}#hands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:20px 0 10px}#hands div{border-radius:8px;background:#273349;padding:14px 8px;text-align:center;color:#b5c3d8}#hands div.on{background:#123754;color:#7dd3fc}#hands b{display:block;margin-top:6px;font-size:14px}input{width:100%;accent-color:#facc15;margin:18px 0}details{margin:24px 0;line-height:1.55;color:#bbcee2}summary{cursor:pointer}p{font-size:14px}svg{width:100%;margin-top:13px}a{color:#7dd3fc}.label{letter-spacing:.14em;font-size:12px;font-weight:700}#frame{font-family:monospace;color:#a9bed3}@media(max-width:760px){section{grid-template-columns:1fr}main{padding:16px}header{flex-wrap:wrap}button{padding:10px}#hands{margin-top:8px}}
+</style>
+<main><header><div><strong class="label">ANIMA &nbsp; / &nbsp; ROBOT GT</strong><h1>Escalera de dos hojas</h1><small>Subida · Cruce de la plataforma · Bajada</small></div><a href="RobotGT-Escalera.mp4">Abrir MP4</a></header>
+<section><div>
+<video id="clip" src="RobotGT-Escalera.mp4" controls playsinline preload="auto"></video>
+<input id="scrub" type="range" min="1" step="1" value="1" aria-label="Cuadro">
+<div class="row"><button id="back">◀ Anterior</button><output id="frame"></output><button id="next">Siguiente ▶</button></div>
+</div><aside>
+<div class="row"><span class="label">CONTACTOS</span><output id="count"></output></div>
+<div id="hands"><div id="manoI">Mano izq.<b></b></div><div id="manoD">Mano der.<b></b></div><div id="pieI">Pie izq.<b></b></div><div id="pieD">Pie der.<b></b></div></div>
+<p>Izquierda y derecha del robot.</p>
+<hr style="border:0;border-top:1px solid #334459;margin:20px 0">
+<div class="row"><small>Esfuerzo de pinza</small><output id="force"></output></div>
+<svg id="plot" viewBox="0 0 320 82" aria-label="Esfuerzo estimado por cuadro"><path id="line" fill="none" stroke="#38bdf8" stroke-width="1.75"/><line id="cursor" y1="0" y2="82" stroke="#facc15" stroke-width="2"/></svg>
+<small>Estimación en fracciones del peso del robot.</small>
+</aside></section>
+<details><summary>Cómo interpretar la prueba</summary>
+<p>El azul indica contacto geométrico. Los dedos cierran sobre los agarres laterales. Los pies se consideran apoyados si su suela toca el piso, un peldaño o la plataforma. Un contacto puede estar descargado.</p>
+<p>El cálculo usa masas puntuales, gravedad de 9,81 m/s² y aceleraciones por diferencias finitas. Supone una escalera rígida con masa equivalente al 25 % de la del robot, fricción de 0,55 y agarres ideales. Busca minimizar la mayor suma de valores absolutos de las tres componentes de fuerza por pinza. No estima el par de los motores ni la resistencia de la estructura.</p>
+<p><a href="contactos.csv">Datos cuadro por cuadro</a></p></details></main>
+<script>
+const frames=DATA_GT, fps=FPS_GT, el=id=>document.getElementById(id), v=el('clip'), s=el('scrub')
+s.max=frames.length
+const x=i=>i*320/(frames.length-1), peak=Math.max(...frames.map(d=>d[1]))
+el('line').setAttribute('d',frames.map((d,i)=>(i?'L':'M')+x(i)+' '+(80-77*d[1]/peak)).join(' '))
+function show(i){
+ i=Math.max(0,Math.min(frames.length-1,i))
+ const [c,f]=frames[i];s.value=i+1
+ el('frame').textContent=(i+1)+' / '+frames.length
+ el('count').textContent=c.length+' / 4'
+ for(const node of el('hands').children){
+  const active=c.includes(node.id)
+  node.classList.toggle('on',active)
+  node.querySelector('b').textContent=active?(node.id.startsWith('mano')?'Agarrada':'Apoyado'):'Libre'
+ }
+ el('force').textContent=f.toFixed(3).replace('.',',')+' × peso'
+ for(const a of ['x1','x2'])el('cursor').setAttribute(a,x(i))
+}
+function go(n){n=Math.max(1,Math.min(n,frames.length));v.pause();v.currentTime=(n-.85)/fps;show(n-1)}
+s.oninput=()=>go(+s.value)
+el('back').onclick=()=>go(+s.value-1)
+el('next').onclick=()=>go(+s.value+1)
+document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(+s.value+(e.key==='ArrowRight'?1:-1))}}
+if(v.requestVideoFrameCallback){const draw=(t,m)=>{show(Math.round(m.mediaTime*fps));v.requestVideoFrameCallback(draw)};v.requestVideoFrameCallback(draw)}
+else v.ontimeupdate=()=>show(Math.floor(v.currentTime*fps))
+show(0)
+</script></html>
